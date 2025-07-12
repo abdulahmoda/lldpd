@@ -64,6 +64,14 @@ liblldpd_la_SOURCES += \
 	dmi-freebsd.c \
 	priv-bsd.c
 endif
+if HOST_OS_QNX
+liblldpd_la_SOURCES += \
+	forward-bsd.c \
+	interfaces-bpf.c \
+	interfaces-bsd.c \
+	dmi-dummy.c \
+	priv-bsd.c
+endif
 if HOST_OS_OPENBSD
 liblldpd_la_SOURCES += \
 	interfaces-bpf.c \

@@ -43,7 +43,7 @@
 #  include <sys/prctl.h>
 #endif
 
-#if defined HOST_OS_FREEBSD || defined HOST_OS_OSX || defined HOST_OS_DRAGONFLY
+#if defined HOST_OS_FREEBSD || defined HOST_OS_OSX || defined HOST_OS_DRAGONFLY || defined HOST_OS_QNX
 #  include <net/if_dl.h>
 #endif
 #if defined HOST_OS_SOLARIS
@@ -265,7 +265,7 @@ asroot_iface_multicast()
 	must_read(PRIV_PRIVILEGED, ifr.ifr_name, IFNAMSIZ);
 #if defined HOST_OS_LINUX
 	must_read(PRIV_PRIVILEGED, ifr.ifr_hwaddr.sa_data, ETHER_ADDR_LEN);
-#elif defined HOST_OS_FREEBSD || defined HOST_OS_OSX || defined HOST_OS_DRAGONFLY
+#elif defined HOST_OS_FREEBSD || defined HOST_OS_OSX || defined HOST_OS_DRAGONFLY || defined HOST_OS_QNX
 	/* Black magic from mtest.c */
 	struct sockaddr_dl *dlp = ALIGNED_CAST(struct sockaddr_dl *, &ifr.ifr_addr);
 	dlp->sdl_len = sizeof(struct sockaddr_dl);
@@ -736,15 +736,27 @@ priv_init(void)
 		priv_caps(uid, gid);
 
 		/* Install signal handlers */
-		const struct sigaction pass_to_child = { .sa_handler = sig_pass_to_chld,
-			.sa_flags = SA_RESTART };
+		const struct sigaction pass_to_child = {
+			.sa_handler = sig_pass_to_chld,
+#ifdef __QNX__
+			.sa_flags = 0
+#else
+			.sa_flags = SA_RESTART
+#endif
+		};
 		sigaction(SIGALRM, &pass_to_child, NULL);
 		sigaction(SIGTERM, &pass_to_child, NULL);
 		sigaction(SIGHUP, &pass_to_child, NULL);
 		sigaction(SIGINT, &pass_to_child, NULL);
 		sigaction(SIGQUIT, &pass_to_child, NULL);
-		const struct sigaction child = { .sa_handler = sig_chld,
-			.sa_flags = SA_RESTART };
+		const struct sigaction child = {
+			.sa_handler = sig_chld,
+#ifdef __QNX__
+			.sa_flags = 0
+#else
+			.sa_flags = SA_RESTART
+#endif
+		};
 		sigaction(SIGCHLD, &child, NULL);
 		sig_chld(0); /* Reap already dead children */
 		priv_loop(pair[1], 0);

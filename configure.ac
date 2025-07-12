@@ -164,6 +164,17 @@ if test x"$fuzzer" != x; then
 fi
   ])
 
+AC_ARG_ENABLE([min-macro],
+  [AS_HELP_STRING([--enable-min-macro], [Define function-like macro MIN(a,b)])],
+  [enable_min_macro=yes],
+  [enable_min_macro=no])
+
+AH_TEMPLATE([MIN], [Define function-like macro MIN(a,b)])
+
+if test "x$enable_min_macro" = "xyes"; then
+  AC_DEFINE_UNQUOTED([MIN(a,b)], [(((a)<(b))?(a):(b))])
+fi
+
 # Code coverage
 AC_ARG_ENABLE([gcov],
   AS_HELP_STRING([--enable-gcov],

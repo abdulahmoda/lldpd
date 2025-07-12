@@ -28,7 +28,7 @@
 #include <net/if_types.h>
 #include <net/if_media.h>
 #include <net/if_dl.h>
-#if defined HOST_OS_FREEBSD
+#if defined HOST_OS_FREEBSD || defined HOST_OS_QNX
 #  include <net/if_vlan_var.h>
 #  include <net/if_bridgevar.h>
 #  include <net/if_lagg.h>
@@ -85,7 +85,7 @@ retry_alloc:
 	bifc.ifbic_req = req;
 
 #if defined HOST_OS_FREEBSD || defined HOST_OS_NETBSD || defined HOST_OS_OSX || \
-    defined HOST_OS_DRAGONFLY
+    defined HOST_OS_DRAGONFLY || defined HOST_OS_QNX
 	struct ifdrv ifd = { .ifd_cmd = BRDGGIFS,
 		.ifd_len = sizeof(bifc),
 		.ifd_data = &bifc };
@@ -135,7 +135,7 @@ ifbsd_check_bond(struct lldpd *cfg, struct interfaces_device_list *interfaces,
 #  define SIOCGLAGG SIOCGTRUNK
 #  define LAGG_MAX_PORTS TRUNK_MAX_PORTS
 #endif
-#if defined HOST_OS_OPENBSD || defined HOST_OS_FREEBSD
+#if defined HOST_OS_OPENBSD || defined HOST_OS_FREEBSD || defined HOST_OS_QNX
 	struct lagg_reqport rpbuf[LAGG_MAX_PORTS];
 	struct lagg_reqall ra = { .ra_size = sizeof(rpbuf), .ra_port = rpbuf };
 	strlcpy(ra.ra_ifname, master->name, IFNAMSIZ);
@@ -351,10 +351,10 @@ ifbsd_extract_device(struct lldpd *cfg, struct ifaddrs *ifaddr)
 
 		/* Grab description */
 #ifdef SIOCGIFDESCR
-#  if defined HOST_OS_FREEBSD || defined HOST_OS_OPENBSD
+#  if defined HOST_OS_FREEBSD || defined HOST_OS_OPENBSD || defined HOST_OS_QNX
 	iface->alias = malloc(IFDESCRSIZE);
 	if (iface->alias) {
-#    if defined HOST_OS_FREEBSD
+#    if defined HOST_OS_FREEBSD || defined HOST_OS_QNX
 		struct ifreq ifr = { .ifr_buffer = { .buffer = iface->alias,
 					 .length = IFDESCRSIZE } };
 #    else

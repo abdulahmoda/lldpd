@@ -24,6 +24,7 @@ AC_DEFUN([lldp_CHECK_OS], [
   lldp_DEFINE_OS(netbsd*, NetBSD, NETBSD)
   lldp_DEFINE_OS(darwin*, macOS, OSX)
   lldp_DEFINE_OS(solaris*, Solaris, SOLARIS)
+  lldp_DEFINE_OS(nto-qnx*, QNX, QNX)
 
   if test x"$os" = x; then
      AC_MSG_RESULT(no)
